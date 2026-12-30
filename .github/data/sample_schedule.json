@@ -1,0 +1,29 @@
+{
+  "events": [
+    {
+      "time": "01/01 ALL-DAY",
+      "title": "西貢 The Pier Staycation",
+      "tone": "red"
+    },
+    {
+      "time": "01/01 ALL-DAY",
+      "title": "[假期] 元旦",
+      "tone": "red"
+    },
+    {
+      "time": "01/03 16:00",
+      "title": "羽毛球",
+      "tone": "yellow"
+    },
+    {
+      "time": "01/05 19:00",
+      "title": "跟 Vanessa 食飯",
+      "tone": "black"
+    },
+    {
+      "time": "01/23 16:00",
+      "title": "CandleNight @ Central",
+      "tone": "yellow"
+    }
+  ]
+}
