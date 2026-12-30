@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: none;
+    text-rendering: geometricPrecision;
+  }
+  html, body {
+    width: 400px;
+    height: 300px;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #000000;
+    font-family: "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", monospace;
+    font-size: 11px;
+  }
+  .top-stipple {
+    height: 10px;
+    background: #000000;
+    background-image: repeating-linear-gradient(
+      90deg,
+      #FFFFFF 0 2px,
+      transparent 2px 6px
+    );
+    border-bottom: 2px solid #000000;
+  }
+  .main {
+    height: 270px;
+    display: grid;
+    grid-template-columns: 158px 1fr;
+    border-bottom: 2px solid #000000;
+  }
+  .left {
+    border-right: 2px dashed #000000;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sys-box {
+    border: 2px solid #000000;
+    padding: 2px 5px;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bat-icon {
+    width: 14px;
+    height: 8px;
+    border: 1.5px solid #000000;
+    background: #D62728;
+  }
+  .weekday {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .day-box {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .countdown {
+    background: #D62728;
+    color: #FFFFFF;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 4px;
+    line-height: 1.25;
+  }
+  .mini-cal {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 8.5px;
+    font-weight: 700;
+  }
+  .mini-cal th {
+    background: #000000;
+    color: #FFFFFF;
+    padding: 1px 0;
+  }
+  .mini-cal td {
+    padding: 1px 0;
+  }
+  .mini-cal td.today {
+    background: #000000;
+    color: #FFFFFF;
+  }
+  .mini-cal td.red {
+    color: #D62728;
+  }
+  .right {
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .section-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .card {
+    border: 2px solid #000000;
+    padding: 3px 6px 5px;
+    position: relative;
+  }
+  .card.red {
+    border-color: #D62728;
+  }
+  .card.yellow {
+    border-color: #F2B705;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    background: #000000;
+    color: #FFFFFF;
+    margin-bottom: 2px;
+  }
+  .card.red .tag {
+    background: #D62728;
+    color: #FFFFFF;
+  }
+  .card.yellow .tag {
+    background: #F2B705;
+    color: #000000;
+  }
+  .ev-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .footer {
+    height: 20px;
+    padding: 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="top-stipple"></div>
+  <div class="main">
+    <div class="left">
+      <div class="sys-box">
+        <span id="sys-meta">[SYS: --]</span>
+        <span class="bat-icon"></span>
+      </div>
+      <div class="weekday" id="weekday">--</div>
+      <div class="day-box" id="day">[ -- ]</div>
+      <div class="countdown" id="countdown">COUNTDOWN</div>
+      <table class="mini-cal" id="mini-cal"></table>
+    </div>
+    <div class="right">
+      <div class="section-title">[ SCHEDULE / 貓狗日記 ]</div>
+      <div id="events" style="display:flex;flex-direction:column;gap:5px;overflow:hidden;"></div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>SYS STATUS: ONLINE</span>
+    <span id="sync">SYNC --:--</span>
+    <span id="bat">BAT: --%</span>
+  </div>
+
+  <script>
+    const D = __DATA_JSON__;
+    const [yearStr, monthStr] = (D.date_str || "2026.12").split(".");
+    const year = Number(yearStr) || 2026;
+    const month = Number(monthStr) || 12;
+    const day = Number(D.day) || 1;
+
+    const zhWeekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    const currentDate = new Date(year, month - 1, day);
+
+    document.getElementById("sys-meta").textContent = `[SYS: ${year}.${String(month).padStart(2, "0")}]`;
+    document.getElementById("weekday").textContent = `${D.weekday_en || ""} ${zhWeekdays[currentDate.getDay()]}`;
+    document.getElementById("day").textContent = `[ ${day} ]`;
+    document.getElementById("sync").textContent = `SYNC ${D.generated_at || "--:--"}`;
+    document.getElementById("bat").textContent = D.battery ? `BAT: ${D.battery}%` : "BAT: --%";
+
+    // 簡單月曆網格
+    const firstDow = new Date(year, month - 1, 1).getDay();
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const headers = ["日", "一", "二", "三", "四", "五", "六"];
+    let calHtml = "<tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+    let d = 1;
+    for (let row = 0; row < 6 && d <= daysInMonth; row++) {
+      calHtml += "<tr>";
+      for (let col = 0; col < 7; col++) {
+        if ((row === 0 && col < firstDow) || d > daysInMonth) {
+          calHtml += "<td></td>";
+        } else {
+          const cls = d === day ? "today" : (col === 0 || col === 6 ? "red" : "");
+          calHtml += `<td class="${cls}">${d}</td>`;
+          d++;
+        }
+      }
+      calHtml += "</tr>";
+    }
+    document.getElementById("mini-cal").innerHTML = calHtml;
+
+    // 行程卡片
+    const box = document.getElementById("events");
+    const events = Array.isArray(D.events) ? D.events : [];
+    if (!events.length) {
+      box.innerHTML = `<div class="card"><div class="tag">EMPTY</div><div class="ev-title">今日未有行程</div></div>`;
+    } else {
+      events.forEach(ev => {
+        const tone = ev.tone === "red" ? "red" : (ev.tone === "yellow" ? "yellow" : "");
+        const card = document.createElement("div");
+        card.className = `card ${tone}`;
+        const tag = document.createElement("div");
+        tag.className = "tag";
+        tag.textContent = `[ ${ev.time || "ALL-DAY"} ]`;
+        const title = document.createElement("div");
+        title.className = "ev-title";
+        title.textContent = ev.title || "";
+        card.appendChild(tag);
+        card.appendChild(title);
+        box.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
