@@ -1,13 +1,44 @@
 name: Render 4-Color Calendar
 
 on:
-  workflow_dispatch:
   schedule:
-    - cron: '0 22 * * *'
+    - cron: "0 22 * * *"   # UTC 22:00 = HKT 06:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "trigger ok"
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright pillow requests
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
+
+      - name: Render 4-color PNG
+        env:
+          GAS_JSON_URL: ${{ secrets.GAS_JSON_URL }}
+          TZ: Asia/Hong_Kong
+        run: python scripts/render.py
+
+      - name: Commit output image
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/calendar_4color.png output/calendar_2bp.bin || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update 4-color calendar image"
+            git push
+          fi
